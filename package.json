@@ -1,0 +1,19 @@
+{
+  "name": "ecommerce-attribution-agency",
+  "version": "1.0.0",
+  "description": "Ecommerce Tracking & Attribution Agency - Premium website featuring interactive calculators, diagnostic quiz, and SEO/AEO tracking infrastructure.",
+  "main": "app.js",
+  "scripts": {
+    "dev": "npx http-server ./ -p 3000"
+  },
+  "keywords": [
+    "attribution",
+    "ecommerce",
+    "tracking",
+    "ga4",
+    "capi",
+    "gtm"
+  ],
+  "author": "AttributionFlow Agency",
+  "license": "ISC"
+}

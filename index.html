@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ecommerce Tracking & Attribution Agency. Fix server-side GA4, Meta Conversions API (CAPI), GTM tracking, and recover lost attribution data to maximize ad ROAS.">
+    <title>Ecommerce Tracking & Attribution Agency | Revenue Attribution Infrastructure</title>
+    
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PF6D32SF');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9VM0MWLVE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V9VM0MWLVE');
+    </script>
+    <!-- End Google Analytics 4 -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PF6D32SF"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Background glow elements -->
+    <div class="glow-container">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="#home" class="logo" id="nav-logo">
+                <i data-lucide="layers" class="logo-icon"></i>
+                <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+            </a>
+            <nav class="nav-menu" id="main-nav">
+                <a href="#silos" class="nav-link" id="link-silos">Tracking Infrastructure</a>
+                <a href="#calculator" class="nav-link" id="link-calculator">ROAS Calculator</a>
+                <a href="#frameworks" class="nav-link" id="link-frameworks">Our Frameworks</a>
+                <a href="#process" class="nav-link" id="link-process">Our Process</a>
+                <a href="/blog/index.html" class="nav-link" id="link-blog">Insights</a>
+                <a href="#audit" class="btn btn-secondary btn-sm" id="link-nav-audit">Claim Free Audit</a>
+            </nav>
+            <button class="mobile-nav-toggle" id="btn-mobile-toggle" aria-label="Toggle navigation">
+                <i data-lucide="menu" id="icon-menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section section-padding">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="badge" id="hero-badge">
+                        <i data-lucide="shield-check"></i>
+                        <span>Ecommerce Tracking & Attribution Agency</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Stop Burning Ad Spend on <span class="gradient-text">Blind Attribution</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Browser privacy, iOS 14+, and ITP restrict standard tracking, leaking up to 25% of purchase data. We build custom server-side attribution infrastructure that feeds accurate data back into your ad algorithms to immediately recover lost ROAS.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#calculator" class="btn btn-primary" id="btn-hero-calc">
+                            Calculate Ad Leakage <i data-lucide="arrow-right"></i>
+                        </a>
+                        <a href="#contact" class="btn btn-outline" id="btn-hero-contact">
+                            Book Strategy Call
+                        </a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-num">+23%</span>
+                            <span class="stat-lbl">Missing Purchase Data Recovered</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-num">31%</span>
+                            <span class="stat-lbl">Avg Attribution Accuracy Boost</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-num">100%</span>
+                            <span class="stat-lbl">Server-Side Server Privacy Ready</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hero Visual (Interactive Flowing Data Nodes) -->
+                <div class="hero-visual">
+                    <div class="visual-card glass">
+                        <div class="card-header">
+                            <div class="browser-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="card-title-bar">Attribution Health Monitor</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="attribution-flow-widget">
+                                <div class="flow-side browser-side">
+                                    <i data-lucide="chrome" class="flow-icon browser-icon"></i>
+                                    <span>Browser Pixel</span>
+                                    <span class="flow-status danger">ITP Blocked (30% Loss)</span>
+                                </div>
+                                <div class="flow-line-container">
+                                    <div class="flow-line line-browser"></div>
+                                    <div class="flow-dot dot-browser"></div>
+                                </div>
+                                <div class="flow-side server-side">
+                                    <i data-lucide="server" class="flow-icon server-icon"></i>
+                                    <span>Server-Side CAPI</span>
+                                    <span class="flow-status success">Active (100% Match)</span>
+                                </div>
+                                <div class="flow-line-container">
+                                    <div class="flow-line line-server"></div>
+                                    <div class="flow-dot dot-server"></div>
+                                </div>
+                                <div class="flow-side destination-side">
+                                    <i data-lucide="bar-chart-3" class="flow-icon dest-icon"></i>
+                                    <span>Ad Algorithms</span>
+                                    <span class="flow-status active" id="live-match-rate">Match Rate: 98.4%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- Trust Bar Section -->
+        <section class="trust-bar-section">
+            <div class="container trust-container">
+                <span class="trust-label">PLATFORMS & AD NETWORKS INTEGRATION:</span>
+                <div class="trust-logos">
+                    <div class="trust-logo">
+                        <i data-lucide="shopping-bag"></i>
+                        <span>Shopify Storefronts</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="server"></i>
+                        <span>Meta Conversions API</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="target"></i>
+                        <span>Google Ads CAPI</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="tag"></i>
+                        <span>Google Tag Manager</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span>Google Analytics 4</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="code-2"></i>
+                        <span>WooCommerce Hooks</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="database"></i>
+                        <span>GoHighLevel CRM</span>
+                    </div>
+                    <div class="trust-logo">
+                        <i data-lucide="layout"></i>
+                        <span>Custom Headless APIs</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Silo & Problem Browser Section -->
+        <section id="silos" class="silos-section section-padding">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Engineered Around Your Business Problems</h2>
+                    <p class="section-subtitle">
+                        Don't just install tracking tags. We align your tracking infrastructure to answer critical ecommerce business questions. Explore our tracking infrastructure.
+                    </p>
+                </div>
+
+                <!-- Business Problems Quick Filter -->
+                <div class="problems-filter-container">
+                    <h3 class="filter-title">What problem are you trying to solve?</h3>
+                    <div class="problem-buttons" id="problem-tags-container">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Silo Navigation Tabs -->
+                <div class="silo-tabs" id="silo-tabs-container">
+                    <!-- Tab buttons filled by JS -->
+                </div>
+
+                <!-- Tab Content Pane -->
+                <div class="silo-content-display glass" id="silo-content-view">
+                    <!-- Dynamic Silo Details filled by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ROAS & Leakage Calculator Section -->
+        <section id="calculator" class="calculator-section section-padding">
+            <div class="container">
+                <div class="calculator-grid">
+                    <div class="calculator-inputs glass">
+                        <h2 class="section-title">Ad Leakage & ROAS Calculator</h2>
+                        <p class="section-subtitle">
+                            Estimate how much revenue your current pixel setup is failing to report, and see the immediate ROAS increase after server-side matching is restored.
+                        </p>
+                        
+                        <form id="calc-form" class="calc-form" onsubmit="event.preventDefault();">
+                            <div class="form-group">
+                                <label for="input-adspend">Monthly Ad Spend ($)</label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" id="input-adspend" value="50000" min="1000" step="1000">
+                                </div>
+                                <input type="range" id="range-adspend" min="5000" max="500000" step="5000" value="50000" class="range-slider">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-roas">Reported Blended ROAS</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="input-roas" value="2.2" min="0.5" max="10" step="0.1">
+                                    <span class="input-suffix">x</span>
+                                </div>
+                                <input type="range" id="range-roas" min="0.5" max="8.0" step="0.1" value="2.2" class="range-slider">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-leakage">Estimated Missing Purchases (%)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="input-leakage" value="23" min="5" max="50">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                                <input type="range" id="range-leakage" min="5" max="45" step="1" value="23" class="range-slider">
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Calculator Results display -->
+                    <div class="calculator-results glass-gradient">
+                        <h3 class="results-title">Your Attribution Recovery Report</h3>
+                        
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <span class="result-label">Currently Unreported Revenue</span>
+                                <span class="result-value danger-text" id="res-unreported-rev">$25,300</span>
+                                <span class="result-desc">Lost data your ad pixels cannot optimize for.</span>
+                            </div>
+
+                            <div class="result-card">
+                                <span class="result-label">Recovered Blended ROAS</span>
+                                <span class="result-value success-text" id="res-recovered-roas">2.86x</span>
+                                <span class="result-desc">True performance metrics revealed.</span>
+                            </div>
+                        </div>
+
+                        <!-- Graph/Visual comparison bar -->
+                        <div class="visual-comparison">
+                            <div class="comparison-bar-container">
+                                <span class="comparison-label">Browser Pixel Match Rate (Blocked)</span>
+                                <div class="comparison-track">
+                                    <div class="comparison-fill danger-bg" style="width: 77%;" id="fill-browser-match">77%</div>
+                                </div>
+                            </div>
+                            <div class="comparison-bar-container">
+                                <span class="comparison-label">Server-Side Attribution CAPI (Restored)</span>
+                                <div class="comparison-track">
+                                    <div class="comparison-fill success-bg" style="width: 100%;" id="fill-server-match">100%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="results-cta">
+                            <p class="cta-text">
+                                Restoring this <strong id="res-lost-pct">23%</strong> of purchase signals tells Meta and Google algorithms exactly who is buying, driving down acquisition costs (CPA) by up to 18%.
+                            </p>
+                            <a href="#contact" class="btn btn-primary btn-block" id="btn-calc-cta">
+                                Claim My Free Data Recovery Plan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Frameworks & Case Studies Section -->
+        <section id="frameworks" class="frameworks-section section-padding">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Attribution & Measurement Frameworks</h2>
+                    <p class="section-subtitle">
+                        Proprietary methodologies built to validate pixel accuracy, establish server data pipelines, and align analytics to your backend Shopify records.
+                    </p>
+                </div>
+
+                <!-- Framework cards grid -->
+                <div class="framework-grid">
+                    <div class="framework-card glass">
+                        <div class="framework-icon-container">
+                            <i data-lucide="activity" class="frame-icon"></i>
+                        </div>
+                        <h3>Attribution Accuracy Audit™</h3>
+                        <p class="framework-desc">
+                            Our proprietary diagnostic process mapping data discrepancies between checkout databases (Shopify/WooCommerce) and marketing channels (Meta CAPI, GA4, Google Ads) across 22 checkpoint errors.
+                        </p>
+                        <ul class="framework-list">
+                            <li><i data-lucide="check" class="check-icon"></i> Event deduplication match validation</li>
+                            <li><i data-lucide="check" class="check-icon"></i> First-party cookie lifetime extension check</li>
+                            <li><i data-lucide="check" class="check-icon"></i> Off-site conversion trigger analysis</li>
+                        </ul>
+                    </div>
+
+                    <div class="framework-card glass">
+                        <div class="framework-icon-container">
+                            <i data-lucide="git-branch" class="frame-icon"></i>
+                        </div>
+                        <h3>Revenue Tracking Framework™</h3>
+                        <p class="framework-desc">
+                            The blueprint for multi-channel server-to-server data pipelines, using Cloud GTM containers and direct API bridges to bypass browser ad blockers, tracking blocklists, and ITP restrictions.
+                        </p>
+                        <ul class="framework-list">
+                            <li><i data-lucide="check" class="check-icon"></i> Redundant browser + server architecture</li>
+                            <li><i data-lucide="check" class="check-icon"></i> Dynamic User Parameter enrichment</li>
+                            <li><i data-lucide="check" class="check-icon"></i> Safe, encrypted hashing (SHA-256) pipelines</li>
+                        </ul>
+                    </div>
+
+                    <div class="framework-card glass">
+                        <div class="framework-icon-container">
+                            <i data-lucide="layout-dashboard" class="frame-icon"></i>
+                        </div>
+                        <h3>Ecommerce Measurement Framework™</h3>
+                        <p class="framework-desc">
+                            Our structured measurement design aligning client KPIs to analytical dashboards, providing dashboards that executives trust and growth marketers can act on.
+                        </p>
+                        <ul class="framework-list">
+                            <li><i data-lucide="check" class="check-icon"></i> Standardized naming conventions</li>
+                            <li><i data-lucide="check" class="check-icon"></i> Multi-touch fractional attribution model</li>
+                            <li><i data-lucide="check" class="check-icon"></i> Product-level performance funnel reports</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Attribution Model Simulator Widget -->
+                <div class="model-simulator glass section-margin-top">
+                    <div class="simulator-header text-center">
+                        <span class="badge badge-accent">Interactive Tool</span>
+                        <h3>Attribution Modeling Simulator</h3>
+                        <p class="section-subtitle">Attribution models are only as good as the data feeding them. Select a model below to see how credit is split, and why <strong>first-party server pipelines</strong> are required to record every touchpoint.</p>
+                    </div>
+
+                    <!-- Customer Journey Timeline -->
+                    <div class="simulator-journey">
+                        <span class="journey-title">Simulated Customer Path:</span>
+                        <div class="journey-timeline">
+                            <div class="journey-node" id="journey-node-fb">
+                                <i data-lucide="facebook"></i>
+                                <span>1. Facebook Ad (Discovery)</span>
+                            </div>
+                            <div class="journey-connector">──></div>
+                            <div class="journey-node" id="journey-node-email">
+                                <i data-lucide="mail"></i>
+                                <span>2. Email Newsletter (Nurture)</span>
+                            </div>
+                            <div class="journey-connector">──></div>
+                            <div class="journey-node" id="journey-node-google">
+                                <i data-lucide="chrome"></i>
+                                <span>3. Google Search (Conversion)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="simulator-controls">
+                        <button class="btn btn-outline btn-sm sim-model-btn active" data-model="last-click">Last Click Model</button>
+                        <button class="btn btn-outline btn-sm sim-model-btn" data-model="first-click">First Click Model</button>
+                        <button class="btn btn-outline btn-sm sim-model-btn" data-model="fractional">Full-Funnel Data Prep (Recommended)</button>
+                    </div>
+
+                    <!-- Dynamic Explanation Text -->
+                    <div class="simulator-explanation" id="sim-explanation-text">
+                        <!-- Loaded dynamically by JS -->
+                    </div>
+
+                    <div class="simulator-channels-grid">
+                        <div class="channel-sim-card glass" id="sim-chan-fb">
+                            <div class="channel-header-box">
+                                <i data-lucide="facebook" class="chan-icon fb"></i>
+                                <span>Facebook Ads</span>
+                            </div>
+                            <div class="channel-bar-wrapper">
+                                <div class="channel-bar-fill" style="width: 100%;"></div>
+                            </div>
+                            <div class="channel-details">
+                                <span class="chan-percent" id="sim-pct-fb">100%</span>
+                                <span class="chan-credit" id="sim-val-fb">$1,000.00</span>
+                            </div>
+                        </div>
+
+                        <div class="channel-sim-card glass" id="sim-chan-google">
+                            <div class="channel-header-box">
+                                <i data-lucide="chrome" class="chan-icon google"></i>
+                                <span>Google Search</span>
+                            </div>
+                            <div class="channel-bar-wrapper">
+                                <div class="channel-bar-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="channel-details">
+                                <span class="chan-percent" id="sim-pct-google">0%</span>
+                                <span class="chan-credit" id="sim-val-google">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="channel-sim-card glass" id="sim-chan-email">
+                            <div class="channel-header-box">
+                                <i data-lucide="mail" class="chan-icon email"></i>
+                                <span>Email Newsletter</span>
+                            </div>
+                            <div class="channel-bar-wrapper">
+                                <div class="channel-bar-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="channel-details">
+                                <span class="chan-percent" id="sim-pct-email">0%</span>
+                                <span class="chan-credit" id="sim-val-email">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Original Data & Case Study Spotlight -->
+                <div id="case-study" class="case-spotlight glass section-margin-top">
+                    <!-- Case Study Switcher Tabs -->
+                    <div class="case-tabs">
+                        <button type="button" class="case-tab-btn active" data-case="meta">Meta Ads Recovery (Shopify)</button>
+                        <button type="button" class="case-tab-btn" data-case="google">Google Ads Optimization (Woo)</button>
+                        <button type="button" class="case-tab-btn" data-case="crm">Lead Gen CRM Sync (HubSpot)</button>
+                    </div>
+
+                    <div class="case-header">
+                        <span class="badge badge-accent">Original Case Study & Benchmarks</span>
+                        <h2 id="case-title">Shopify Tracking Fix Restores 23% Missing Purchase Data</h2>
+                    </div>
+                    <div class="case-content-grid">
+                        <div class="case-text">
+                            <h3>The Problem</h3>
+                            <p id="case-problem">
+                                A Shopify Store spending $120,000/mo on Meta Ads observed a growing 23% discrepancy between Shopify purchases and Facebook Pixel purchase reports. Ad costs (CPA) rose due to Meta's algorithm losing purchase optimization cues.
+                            </p>
+                            <h3>The Solution</h3>
+                            <p id="case-solution">
+                                We deployed the <strong>Revenue Tracking Framework™</strong> on GTM Server Side via Google Cloud Platform. Setup included direct API integration, customer parameter enrichment (hashed email, phone, IP), and Meta Event Deduplication.
+                            </p>
+                            <div class="case-results-badges">
+                                <div class="badge-result">
+                                    <span class="badge-num" id="case-badge1-num">+23%</span>
+                                    <span class="badge-lbl" id="case-badge1-lbl">Purchase Data Recovered</span>
+                                </div>
+                                <div class="badge-result">
+                                    <span class="badge-num" id="case-badge2-num">+31%</span>
+                                    <span class="badge-lbl" id="case-badge2-lbl">Attribution Accuracy Boost</span>
+                                </div>
+                                <div class="badge-result">
+                                    <span class="badge-num" id="case-badge3-num">-14%</span>
+                                    <span class="badge-lbl" id="case-badge3-lbl">Reduction in Cost Per Acquisition</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="case-graph glass">
+                            <!-- Visual comparison graphic of attribution accuracy -->
+                            <div class="graph-header">
+                                <span id="case-graph-title">Purchase Data Stream Comparison</span>
+                                <span class="tag tag-live">Live</span>
+                            </div>
+                            <div class="graph-visual-area">
+                                <div class="stream-line">
+                                    <span class="stream-label" id="case-stream1-label">Actual Store Purchases</span>
+                                    <div class="stream-bar bar-total" id="case-stream1-bar" style="width: 100%;">
+                                        <span class="bar-value" id="case-stream1-val">1,420 Purchases</span>
+                                    </div>
+                                </div>
+                                <div class="stream-line">
+                                    <span class="stream-label" id="case-stream2-label">Old Pixel Tracking (Browser)</span>
+                                    <div class="stream-bar bar-broken" id="case-stream2-bar" style="width: 77%;">
+                                        <span class="bar-value" id="case-stream2-val">1,093 (23% Leaked)</span>
+                                    </div>
+                                </div>
+                                <div class="stream-line">
+                                    <span class="stream-label" id="case-stream3-label">Server-Side Tracking (AttributionFlow)</span>
+                                    <div class="stream-bar bar-fixed" id="case-stream3-bar" style="width: 98.4%;">
+                                        <span class="bar-value" id="case-stream3-val">1,397 (98.4% Match)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAPI Hashing Simulator Card -->
+                <div class="hashing-simulator glass section-margin-top">
+                    <div class="hash-grid">
+                        <div class="hash-inputs">
+                            <span class="badge badge-accent">Server Security</span>
+                            <h3>Meta CAPI Match Quality & Hashing Simulator</h3>
+                            <p class="section-subtitle">
+                                Type a dummy customer email below to simulate how server-side APIs hash data into secure SHA-256 hashes for privacy compliance.
+                            </p>
+                            <form id="hash-form" class="hash-form" onsubmit="event.preventDefault();">
+                                <input type="email" id="input-hash-email" placeholder="customer@email.com" value="growth@brand.com" required style="flex-grow: 1;">
+                                <button type="button" id="btn-hash-run" class="btn btn-secondary">Simulate Hashing</button>
+                            </form>
+                        </div>
+                        <div class="hash-output glass">
+                            <div class="terminal-header">
+                                <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+                                <span class="terminal-title">Server API Payload</span>
+                            </div>
+                            <div class="terminal-body" id="hash-terminal-output" style="padding: 1.5rem; font-family: 'Space Grotesk', 'Fira Code', 'Courier New', Courier, monospace; font-size: 0.825rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">
+<span class="json-comment">// Click "Simulate Hashing" to view the secure Conversions API payload.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Process Section -->
+        <section id="process" class="process-section section-padding">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="badge badge-accent">ONBOARDING PIPELINE</span>
+                    <h2 class="section-title">Our 3-Step Audit & Setup Process</h2>
+                    <p class="section-subtitle">
+                        Fixing your tracking doesn't require weeks of developer bandwidth. We audit, configure, and launch your server-side attribution infrastructure in three simple stages.
+                    </p>
+                </div>
+
+                <div class="process-grid">
+                    <div class="process-step-card glass">
+                        <div class="process-number">01</div>
+                        <h3>Initial Diagnostic Scan</h3>
+                        <p>Share secure, temporary read-only access to your GTM and Shopify/WooCommerce admin. We run our 22-point tracking audit looking for discrepancies.</p>
+                    </div>
+                    <div class="process-step-card glass">
+                        <div class="process-number">02</div>
+                        <h3>Discrepancy Walkthrough</h3>
+                        <p>We host a 30-minute walkthrough call detailing your true vs reported revenue, match quality metrics, and custom GCP container configuration.</p>
+                    </div>
+                    <div class="process-step-card glass">
+                        <div class="process-number">03</div>
+                        <h3>Infrastructure Deploy</h3>
+                        <p>We host your first-party subdomain, code GTM server-side nodes, and bridge Meta/Google CAPI APIs. You watch your attribution match quality reach 95%+.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagnostic Audit Quiz Section -->
+        <section id="audit" class="audit-section section-padding">
+            <div class="container">
+                <div class="audit-wrapper glass-gradient">
+                    <div class="section-header text-center">
+                        <h2 class="section-title">Run a Rapid Attribution Audit</h2>
+                        <p class="section-subtitle">
+                            Check if your business is losing conversion signals to browser ad blockers or cookies restrictions. Take our 4-question diagnostic quiz.
+                        </p>
+                    </div>
+
+                    <!-- Quiz Wizard Area -->
+                    <div class="quiz-wizard" id="quiz-container">
+                        <div class="quiz-progress">
+                            <div class="progress-bar" id="quiz-progress-bar" style="width: 25%;"></div>
+                        </div>
+                        <div class="quiz-step" id="quiz-step-content">
+                            <!-- Filled dynamically by JS -->
+                        </div>
+                        <div class="quiz-navigation">
+                            <button id="btn-quiz-prev" class="btn btn-outline btn-sm hidden">Previous</button>
+                            <button id="btn-quiz-next" class="btn btn-primary btn-sm">Next Question</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Attribution & Tracking FAQ Section -->
+        <section id="faq-hub" class="aeo-section section-padding">
+            <div class="container">
+                <div class="section-header text-center">
+                    <h2 class="section-title">Attribution & Tracking FAQ</h2>
+                    <p class="section-subtitle">
+                        Select a common tracking question below to see technical recommendations, structural explanations, and client case studies.
+                    </p>
+                </div>
+
+                <div class="aeo-grid">
+                    <div class="aeo-sidebar glass">
+                        <h3>Tracking Questions</h3>
+                        <div class="aeo-prompts-list" id="aeo-prompts-container">
+                            <!-- JS filled options -->
+                        </div>
+                    </div>
+
+                    <div class="aeo-terminal glass">
+                        <div class="terminal-header">
+                            <span class="terminal-dot"></span>
+                            <span class="terminal-dot"></span>
+                            <span class="terminal-dot"></span>
+                            <span class="terminal-title">Attribution Analyst Assistant (Knowledge Base)</span>
+                        </div>
+                        <div class="terminal-body" id="aeo-output-area">
+                            <div class="terminal-placeholder">
+                                <i data-lucide="sparkles" class="sparkles-icon"></i>
+                                <p>Select a tracking question from the menu to load client recommendations and related infrastructure frameworks.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section section-padding">
+            <div class="container">
+                <div class="contact-grid">
+                    <!-- Left: Agency Details -->
+                    <div class="contact-info">
+                        <div class="badge badge-accent">Get in Touch</div>
+                        <h2 class="section-title">Schedule a Free Data Recovery Audit</h2>
+                        <p class="section-subtitle" style="margin-bottom: 2rem;">
+                            Let's pinpoint exactly where your e-commerce store is losing purchase attribution. We will run our 22-point diagnostic on your pixel matching systems.
+                        </p>
+                        
+                        <div class="contact-steps">
+                            <div class="contact-step-item">
+                                <div class="step-icon-box"><i data-lucide="check-circle-2"></i></div>
+                                <div>
+                                    <h4>1. Initial Technical Scan</h4>
+                                    <p>We analyze your storefront (Shopify/WooCommerce) and check for browser blockages, cookie lifetime compression, and script latency.</p>
+                                </div>
+                            </div>
+                            <div class="contact-step-item">
+                                <div class="step-icon-box"><i data-lucide="calendar"></i></div>
+                                <div>
+                                    <h4>2. 30-Min Walkthrough</h4>
+                                    <p>We walk you through a dashboard comparison showing the exact percentage of missing checkouts and how to fix them.</p>
+                                </div>
+                            </div>
+                            <div class="contact-step-item">
+                                <div class="step-icon-box"><i data-lucide="activity"></i></div>
+                                <div>
+                                    <h4>3. Custom Server Scope</h4>
+                                    <p>We construct a bespoke GTM Server-Side and Meta Conversions API implementation plan matching your growth goals.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Guarantee Card -->
+                        <div class="guarantee-card glass">
+                            <i data-lucide="shield-check" class="guarantee-icon"></i>
+                            <div class="guarantee-content">
+                                <h4>Data Match Guarantee™</h4>
+                                <p>If our initial technical audit reveals less than a 10% discrepancy between your storefront database and ad pixels, your audit report is 100% free and we will verify your tags at no cost.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Contact Form -->
+                    <div class="contact-form-container glass-gradient" id="contact-form-wrapper">
+                        <form id="contact-form" class="contact-form" onsubmit="event.preventDefault();">
+                            <!-- Autofill Badge -->
+                            <div class="autofill-notification" id="form-autofill-badge">
+                                <i data-lucide="zap" class="zap-icon"></i>
+                                <span>Attribution scan data loaded</span>
+                            </div>
+                            
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label for="contact-name">Your Name</label>
+                                    <input type="text" id="contact-name" placeholder="John Doe" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contact-email">Business Email</label>
+                                    <input type="email" id="contact-email" placeholder="john@brand.com" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contact-website">Shopify/Woo Website URL</label>
+                                <input type="url" id="contact-website" placeholder="https://www.yourbrand.com" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-spend">Monthly Ad Spend</label>
+                                <select id="contact-spend" class="form-select" required>
+                                    <option value="" disabled selected>Select Spend Range</option>
+                                    <option value="under-10k">Under $10,000 / mo</option>
+                                    <option value="10k-50k">$10,000 - $50,000 / mo</option>
+                                    <option value="50k-100k">$50,000 - $100,000 / mo</option>
+                                    <option value="over-100k">$100,000+ / mo</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-message">Any specific attribution issues?</label>
+                                <textarea id="contact-message" rows="4" placeholder="e.g. Facebook purchases don't match Shopify, GA4 showing half value..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary btn-block" id="btn-contact-submit">
+                                Request My Free Audit Plan <i data-lucide="send"></i>
+                            </button>
+                        </form>
+
+                        <!-- Form success state, hidden by default -->
+                        <div id="contact-success" class="contact-success-box hidden">
+                            <div class="success-icon-container">
+                                <i data-lucide="check-circle-2"></i>
+                            </div>
+                            <h3>Audit Request Received!</h3>
+                            <p>
+                                Thank you, <strong id="success-user-name">John</strong>. We are running a script analysis on website <strong id="success-user-site">yourbrand.com</strong>.
+                            </p>
+                            <p class="success-followup">
+                                We have sent a confirmation email to <span class="highlight" id="success-user-email">john@brand.com</span>. Expect a dashboard screenshot and booking calendar link in your inbox shortly.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer section-padding">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="layers" class="logo-icon"></i>
+                    <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+                </div>
+                <p class="footer-desc">
+                    Ecommerce Tracking & Attribution Agency. We build premium, privacy-compliant server-side tracking pipelines that recover missing purchase data and boost ROAS.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
+                    <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+                    <a href="#" aria-label="Github"><i data-lucide="github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Attribution Solutions</h4>
+                <ul>
+                    <li><a href="#silos" onclick="app.showSilo('silo-ecommerce')">Shopify Conversion Tracking</a></li>
+                    <li><a href="#silos" onclick="app.showSilo('silo-serverside')">GTM Server Side Setup</a></li>
+                    <li><a href="#silos" onclick="app.showSilo('silo-meta')">Meta Conversions API (CAPI)</a></li>
+                    <li><a href="#silos" onclick="app.showSilo('silo-conversion')">GA4 Conversion Setup</a></li>
+                    <li><a href="#silos" onclick="app.showSilo('silo-consulting')">Ecommerce Analytics Audit</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Our Frameworks</h4>
+                <ul>
+                    <li><a href="#frameworks">Attribution Accuracy Audit™</a></li>
+                    <li><a href="#frameworks">Revenue Tracking Framework™</a></li>
+                    <li><a href="#frameworks">Ecommerce Measurement Framework™</a></li>
+                    <li><a href="#faq-hub">Attribution FAQ Hub</a></li>
+                    <li><a href="/blog/index.html">Attribution Insights Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Contact & Agency</h4>
+                <div class="footer-contact">
+                    <p><i data-lucide="mail"></i> hello@attributionflowlabs.com</p>
+                    <p><i data-lucide="map-pin"></i> Ecommerce Tracking & Attribution Labs</p>
+                    <p class="footer-disclaimer">AttributionFlow Labs is a registered trademark. All rights reserved &copy; 2026.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating ROAS Alert Testimonial Bubble -->
+    <div id="roas-alert-bubble" class="roas-alert-bubble glass">
+        <i data-lucide="trending-up" class="alert-trend-icon"></i>
+        <div class="alert-body">
+            <span class="alert-title">Attribution Scan Completed</span>
+            <p class="alert-text">Shopify store spending $45k/mo recovered 19% missing checkouts.</p>
+        </div>
+    </div>
+
+    <!-- JS script loading -->
+    <script src="app.js"></script>
+</body>
+</html>

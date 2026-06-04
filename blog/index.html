@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AttributionFlow Labs Insights. Expert guides on Shopify conversion tracking, GTM server-side containers, Meta CAPI deduplication, and cookie lifespan recovery.">
+    <title>Attribution Insights & Technical Guides | AttributionFlow Labs</title>
+    
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PF6D32SF');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9VM0MWLVE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V9VM0MWLVE');
+    </script>
+    <!-- End Google Analytics 4 -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../style.css">
+    
+    <style>
+        /* Custom Blog Styles */
+        .blog-hero {
+            padding-top: 8rem;
+            padding-bottom: 4rem;
+            text-align: center;
+        }
+        
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 6rem;
+        }
+
+        .blog-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            transition: var(--transition-smooth);
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-secondary);
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.05);
+        }
+
+        .blog-card.coming-soon {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .blog-card.coming-soon:hover {
+            transform: none;
+            border-color: var(--border-color);
+            box-shadow: none;
+        }
+
+        .blog-card-content {
+            padding: 2rem;
+        }
+
+        .blog-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .blog-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .blog-card h3 {
+            font-size: 1.35rem;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .blog-card:hover h3 {
+            color: var(--color-secondary);
+        }
+
+        .blog-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-cta-box {
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        .read-more-link {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--color-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition-fast);
+        }
+
+        .read-more-link i {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .blog-card:hover .read-more-link i {
+            transform: translateX(4px);
+        }
+
+        .badge-soon {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+
+        @media (max-width: 1024px) {
+            .blog-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .blog-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .blog-hero {
+                padding-top: 6rem;
+                padding-bottom: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PF6D32SF"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Background glow elements -->
+    <div class="glow-container">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="../index.html#home" class="logo" id="nav-logo">
+                <i data-lucide="layers" class="logo-icon"></i>
+                <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+            </a>
+            <nav class="nav-menu" id="main-nav">
+                <a href="../index.html#silos" class="nav-link" id="link-silos">Tracking Infrastructure</a>
+                <a href="../index.html#calculator" class="nav-link" id="link-calculator">ROAS Calculator</a>
+                <a href="../index.html#frameworks" class="nav-link" id="link-frameworks">Our Frameworks</a>
+                <a href="../index.html#process" class="nav-link" id="link-process">Our Process</a>
+                <a href="/blog/index.html" class="nav-link active" id="link-blog">Insights</a>
+                <a href="../index.html#audit" class="btn btn-secondary btn-sm" id="link-nav-audit">Claim Free Audit</a>
+            </nav>
+            <button class="mobile-nav-toggle" id="btn-mobile-toggle" aria-label="Toggle navigation">
+                <i data-lucide="menu" id="icon-menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Blog Hero Section -->
+        <section class="blog-hero">
+            <span class="badge badge-accent">LABS INSIGHTS</span>
+            <h1 class="hero-title" style="margin-top: 1rem;">Attribution Insights & Guides</h1>
+            <p class="section-subtitle">
+                Deep-dives, case studies, and engineering briefs on cookieless ecommerce tracking, server-side data containers, and fractional attribution models.
+            </p>
+        </section>
+
+        <!-- Blog Articles Grid -->
+        <section>
+            <div class="blog-grid">
+                <!-- Article 1 -->
+                <article class="blog-card glass">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="calendar"></i> June 4, 2026</span>
+                            <span><i data-lucide="clock"></i> 6 min read</span>
+                        </div>
+                        <h3>Why the Native Shopify-Meta Integration Silent-Fails</h3>
+                        <p>Discover why native integrations drops up to 25% of purchase events due to browser blocks, deduplication gaps, and why GTM Server-Side is the gold standard.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <a href="native-shopify-meta-capi-broken.html" class="read-more-link">Read Article <i data-lucide="arrow-right"></i></a>
+                    </div>
+                </article>
+
+                <!-- Article 2 -->
+                <article class="blog-card glass">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="calendar"></i> May 28, 2026</span>
+                            <span><i data-lucide="clock"></i> 8 min read</span>
+                        </div>
+                        <h3>How Safari ITP Erases Ad Click Cookies in 24 Hours</h3>
+                        <p>Apple's Intelligent Tracking Prevention restricts standard browser cookies. Learn how to set HTTP first-party cookies via DNS proxies to restore 180-day lifetimes.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <a href="safari-itp-cookie-expiration-fix.html" class="read-more-link">Read Article <i data-lucide="arrow-right"></i></a>
+                    </div>
+                </article>
+
+                <!-- Article 3 -->
+                <article class="blog-card glass">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="calendar"></i> May 15, 2026</span>
+                            <span><i data-lucide="clock"></i> 7 min read</span>
+                        </div>
+                        <h3>Fixing PayPal/Stripe Session Splits in GA4</h3>
+                        <p>Are payment gateways stealing your ad attribution credit? Stop referral exclusions from double-counting orders and splitting customer acquisition paths.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <a href="ga4-paypal-referral-exclusion-fix.html" class="read-more-link">Read Article <i data-lucide="arrow-right"></i></a>
+                    </div>
+                </article>
+
+                <!-- Article 4 (Placeholder) -->
+                <article class="blog-card glass coming-soon">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="lock"></i> Upcoming</span>
+                            <span class="badge badge-soon">July 2026</span>
+                        </div>
+                        <h3>Chrome Third-Party Cookie Deprecation Migration Guide</h3>
+                        <p>Google's timeline for blocking browser-set cookies is accelerating. Find out exactly what scripts will fail and how to transition container tags safely.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <span class="read-more-link" style="color: var(--text-dark);">Coming Soon <i data-lucide="lock"></i></span>
+                    </div>
+                </article>
+
+                <!-- Article 5 (Placeholder) -->
+                <article class="blog-card glass coming-soon">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="lock"></i> Upcoming</span>
+                            <span class="badge badge-soon">July 2026</span>
+                        </div>
+                        <h3>CRM Offline Conversions: Syncing HubSpot to Meta CAPI</h3>
+                        <p>Form fills don't equal revenue. Learn to push qualified leads and closed CRM deals back to ad networks to optimize campaigns for actual revenue, not spam.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <span class="read-more-link" style="color: var(--text-dark);">Coming Soon <i data-lucide="lock"></i></span>
+                    </div>
+                </article>
+
+                <!-- Article 6 (Placeholder) -->
+                <article class="blog-card glass coming-soon">
+                    <div class="blog-card-content">
+                        <div class="blog-meta">
+                            <span><i data-lucide="lock"></i> Upcoming</span>
+                            <span class="badge badge-soon">August 2026</span>
+                        </div>
+                        <h3>Ad Blockers Are Costing You 20% of Your Pixel Signal</h3>
+                        <p>A deep analysis of script blocker penetration in e-commerce markets, and how server-side proxy containers bypass client-side blocklists.</p>
+                    </div>
+                    <div class="blog-cta-box">
+                        <span class="read-more-link" style="color: var(--text-dark);">Coming Soon <i data-lucide="lock"></i></span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer section-padding">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="layers" class="logo-icon"></i>
+                    <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+                </div>
+                <p class="footer-desc">
+                    Ecommerce Tracking & Attribution Labs. We build premium, privacy-compliant server-side tracking pipelines that recover missing purchase data and boost ROAS.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
+                    <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+                    <a href="#" aria-label="Github"><i data-lucide="github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Attribution Solutions</h4>
+                <ul>
+                    <li><a href="../index.html#silos" onclick="app.showSilo('silo-ecommerce')">Shopify Conversion Tracking</a></li>
+                    <li><a href="../index.html#silos" onclick="app.showSilo('silo-serverside')">GTM Server Side Setup</a></li>
+                    <li><a href="../index.html#silos" onclick="app.showSilo('silo-meta')">Meta Conversions API (CAPI)</a></li>
+                    <li><a href="../index.html#silos" onclick="app.showSilo('silo-conversion')">GA4 Conversion Setup</a></li>
+                    <li><a href="../index.html#silos" onclick="app.showSilo('silo-consulting')">Ecommerce Analytics Audit</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Our Frameworks</h4>
+                <ul>
+                    <li><a href="../index.html#frameworks">Attribution Accuracy Audit™</a></li>
+                    <li><a href="../index.html#frameworks">Revenue Tracking Framework™</a></li>
+                    <li><a href="../index.html#frameworks">Ecommerce Measurement Framework™</a></li>
+                    <li><a href="../index.html#faq-hub">Attribution FAQ Hub</a></li>
+                    <li><a href="/blog/index.html">Attribution Insights Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Contact & Agency</h4>
+                <div class="footer-contact">
+                    <p><i data-lucide="mail"></i> hello@attributionflowlabs.com</p>
+                    <p><i data-lucide="map-pin"></i> Ecommerce Tracking & Attribution Labs</p>
+                    <p class="footer-disclaimer">AttributionFlow Labs is a registered trademark. All rights reserved &copy; 2026.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Init Lucide Icons and Mobile Nav -->
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // Hamburger Menu Toggle for Blog
+        const mobileToggle = document.getElementById('btn-mobile-toggle');
+        const navMenu = document.getElementById('main-nav');
+        if (mobileToggle && navMenu) {
+            mobileToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('open');
+                const isOpen = navMenu.classList.contains('open');
+                mobileToggle.querySelector('i').setAttribute('data-lucide', isOpen ? 'x' : 'menu');
+                lucide.createIcons();
+            });
+        }
+    </script>
+</body>
+</html>

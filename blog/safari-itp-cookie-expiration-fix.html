@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Safari Intelligent Tracking Prevention (ITP) erases browser cookies in 24 hours. Learn how custom first-party subdomain cookies set via GTM server restore lifetimes to 180 days.">
+    <title>How Safari ITP Erases Ad Cookies in 24 Hours & the DNS Proxy Fix | AttributionFlow Labs</title>
+    
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PF6D32SF');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9VM0MWLVE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V9VM0MWLVE');
+    </script>
+    <!-- End Google Analytics 4 -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../style.css">
+    
+    <style>
+        .blog-post-hero {
+            padding-top: 8rem;
+            padding-bottom: 3rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: var(--transition-fast);
+        }
+
+        .back-link:hover {
+            color: var(--text-main);
+            transform: translateX(-4px);
+        }
+
+        .post-meta-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .post-meta-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .article-title {
+            font-size: 2.8rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .blog-article-wrapper {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 4rem;
+            margin-bottom: 6rem;
+        }
+
+        .blog-content {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        .blog-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-content h2 {
+            font-size: 1.85rem;
+            margin-top: 3rem;
+            margin-bottom: 1.25rem;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .blog-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: var(--color-secondary);
+        }
+
+        .blog-content h3 {
+            font-size: 1.35rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .blog-content ul, .blog-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .blog-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content strong {
+            color: #ffffff;
+        }
+
+        /* Callout Box style */
+        .callout-box {
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--color-primary);
+            background: rgba(147, 51, 234, 0.05);
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .callout-box.warning {
+            border-left-color: var(--color-warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .callout-box.danger {
+            border-left-color: var(--color-danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .callout-icon {
+            flex-shrink: 0;
+            color: inherit;
+        }
+        
+        .callout-box.warning .callout-icon { color: var(--color-warning); }
+        .callout-box.danger .callout-icon { color: var(--color-danger); }
+        .callout-box .callout-icon { color: var(--color-secondary); }
+
+        .callout-content p {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Custom tables */
+        .comparison-table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(13, 16, 37, 0.3);
+            box-shadow: var(--shadow-premium);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.fail {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-badge.pass {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* Code Block terminal window */
+        .code-window {
+            background: #04050e;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin: 2rem 0;
+            overflow: hidden;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background-color: #ff5f56; }
+        .code-dot.yellow { background-color: #ffbd2e; }
+        .code-dot.green { background-color: #27c93f; }
+
+        .code-lang {
+            font-size: 0.7rem;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .code-body pre {
+            padding: 1.25rem;
+            margin: 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #a9b2c3;
+        }
+
+        .code-keyword { color: #f43f5e; }
+        .code-string { color: #10b981; }
+        .code-comment { color: var(--text-dark); font-style: italic; }
+        .code-function { color: var(--color-secondary); }
+
+        /* Sidebar Widgets */
+        .blog-sidebar {
+            position: sticky;
+            top: 7rem;
+            align-self: start;
+        }
+
+        .sidebar-card {
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-card h4 {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .recent-posts-list li {
+            margin-bottom: 1rem;
+        }
+
+        .recent-posts-list a {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: block;
+        }
+
+        .recent-posts-list a:hover {
+            color: var(--color-secondary);
+        }
+
+        .recent-posts-list span {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .sidebar-cta {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+            border-color: rgba(6, 182, 212, 0.2);
+            text-align: center;
+        }
+
+        .sidebar-cta p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 992px) {
+            .blog-article-wrapper {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .blog-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .blog-post-hero {
+                padding-top: 6rem;
+            }
+            .article-title {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PF6D32SF"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Background glow elements -->
+    <div class="glow-container">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="../index.html#home" class="logo" id="nav-logo">
+                <i data-lucide="layers" class="logo-icon"></i>
+                <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+            </a>
+            <nav class="nav-menu" id="main-nav">
+                <a href="../index.html#silos" class="nav-link" id="link-silos">Tracking Infrastructure</a>
+                <a href="../index.html#calculator" class="nav-link" id="link-calculator">ROAS Calculator</a>
+                <a href="../index.html#frameworks" class="nav-link" id="link-frameworks">Our Frameworks</a>
+                <a href="../index.html#process" class="nav-link" id="link-process">Our Process</a>
+                <a href="/blog/index.html" class="nav-link active" id="link-blog">Insights</a>
+                <a href="../index.html#audit" class="btn btn-secondary btn-sm" id="link-nav-audit">Claim Free Audit</a>
+            </nav>
+            <button class="mobile-nav-toggle" id="btn-mobile-toggle" aria-label="Toggle navigation">
+                <i data-lucide="menu" id="icon-menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <article class="blog-post-hero">
+            <a href="index.html" class="back-link"><i data-lucide="arrow-left"></i> Back to Insights</a>
+            <span class="badge badge-accent">Technical Brief</span>
+            <h1 class="article-title">How Safari ITP Erases Ad Click Cookies in 24 Hours (And the First-Party Proxy Fix)</h1>
+            
+            <div class="post-meta-details">
+                <span><i data-lucide="calendar"></i> May 28, 2026</span>
+                <span><i data-lucide="user"></i> Shakil Sarker, Lead Architect</span>
+                <span><i data-lucide="clock"></i> 8 min read</span>
+                <span><i data-lucide="tag"></i> Safari ITP & Cookies</span>
+            </div>
+        </article>
+
+        <!-- Main Grid Layout -->
+        <div class="blog-article-wrapper">
+            <!-- Article Body -->
+            <section class="blog-content">
+                <p>
+                    If you are running e-commerce campaigns across Meta, Google, or TikTok, you are likely losing a significant percentage of return-purchase data from iOS and Mac users. The culprit is Apple's <strong>Intelligent Tracking Prevention (ITP)</strong>, a privacy feature embedded directly inside Safari.
+                </p>
+                <p>
+                    While Apple presents ITP as a tool to protect user privacy against intrusive cross-site tracking, its technical configuration actively wipes out legitimate first-party data structures. If a visitor clicks your ad, browses your site, and leaves, the cookie connecting that visitor to your ad campaign is deleted in exactly <strong>24 hours</strong>.
+                </p>
+                <p>
+                    If they return 48 hours later to purchase, they are tracked as a completely new "direct" user. The ad platform that paid for that traffic receives zero conversion credit. 
+                </p>
+                <p>
+                    In this technical guide, we will break down the mechanics of Safari's cookie caps and demonstrate how setting <strong>HTTP first-party proxy cookies via custom DNS routing</strong> extends cookie lifespans back to 180 days.
+                </p>
+
+                <h2>1. The Mechanics: How Safari Caps Your Cookies</h2>
+                <p>
+                    Safari ITP relies on tracking scripts (known as trackers) to classify third-party scripts. If a script is classified as a tracker (such as Google Tag Manager, Meta Pixel, or Google Analytics), Safari imposes strict limits on any cookies it creates.
+                </p>
+                <p>
+                    Cookies can be set in two ways:
+                </p>
+                <ol>
+                    <li><strong>Client-Side:</strong> Set inside the browser using JavaScript (e.g. <code>document.cookie = "..."</code>).</li>
+                    <li><strong>Server-Side:</strong> Set by the web server via the <code>Set-Cookie</code> header in the HTTP response.</li>
+                </ol>
+                <p>
+                    Under Apple's latest ITP rules:
+                </p>
+                <ul>
+                    <li>Any client-side cookie set by a script classified as a tracker is restricted to a **7-day expiration lifetime**.</li>
+                    <li><strong>The Ad Click Penalty:</strong> If the user arrives via a link containing ad decoration parameters (such as <code>gclid</code>, <code>fbclid</code>, <code>ttclid</code>, or <code>gclsrc</code>) and the referrer is a known social media or ad network, client-side cookies are aggressively truncated to an expiration of **exactly 24 hours**.</li>
+                </ul>
+
+                <div class="callout-box warning">
+                    <i data-lucide="alert-triangle" class="callout-icon"></i>
+                    <div class="callout-content">
+                        <p><strong>The Lifetime Leak:</strong> If your store sells consideration-heavy products (like furniture, high-ticket electronics, or subscription fashion) where the decision-to-purchase cycle is longer than 24 hours, Safari ITP completely disconnects the sale from the originating ad campaign.</p>
+                    </div>
+                </div>
+
+                <h2>2. Client-Side vs Server-Side Cookie Lifetimes</h2>
+                <p>
+                    To understand the fix, we must look at how Safari differentiates cookie origins. Let's compare standard client-side tracking cookies with server-side proxy tracking cookies set via a first-party subdomain:
+                </p>
+
+                <div class="comparison-table-container">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Tracking Cookie Name</th>
+                                <th>Method of Setup</th>
+                                <th>Safari ITP Lifespan (Ad Click)</th>
+                                <th>Safari ITP Lifespan (Standard)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>_ga</code> (Google Analytics)</td>
+                                <td>Client-side (JavaScript)</td>
+                                <td><span class="status-badge fail">24 Hours</span></td>
+                                <td>7 Days</td>
+                            </tr>
+                            <tr>
+                                <td><code>_fbp</code> / <code>_fbc</code> (Meta Pixel)</td>
+                                <td>Client-side (JavaScript)</td>
+                                <td><span class="status-badge fail">24 Hours</span></td>
+                                <td>7 Days</td>
+                            </tr>
+                            <tr>
+                                <td><code>_ga</code> / <code>_fbc</code> (Custom Proxy CNAME)</td>
+                                <td>Server-side (HTTP Response Header)</td>
+                                <td><span class="status-badge pass">180 Days</span></td>
+                                <td>180 Days</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>
+                    Because Safari recognizes that server-side HTTP cookies set by your root domain are core elements of application infrastructure (like login sessions and shopping carts), **it does not apply the ITP script-tracker truncation rules**. This is the key window that lets us restore accurate measurement.
+                </p>
+
+                <h2>3. The Solution: Setting Up DNS CNAME Proxy Routing</h2>
+                <p>
+                    To bypass JavaScript tracking caps, we must transition browser cookies to server-set HTTP response cookies. This requires mapping a custom DNS subdomain to your GTM Server-Side Container.
+                </p>
+                <p>
+                    Here is the exact step-by-step engineering process:
+                </p>
+
+                <h3>Step A: Create DNS CNAME Record</h3>
+                <p>
+                    Login to your DNS registrar (Cloudflare, GoDaddy, AWS Route 53) and add a CNAME record that routes tracking traffic directly to your server endpoint:
+                </p>
+                <ul>
+                    <li><strong>Record Type:</strong> CNAME</li>
+                    <li><strong>Host/Name:</strong> <code>tracking</code> (creating the subdomain <code>tracking.yourbrand.com</code>)</li>
+                    <li><strong>Value/Target:</strong> The address of your Google Cloud Platform (GCP) or Stape.io server instance.</li>
+                    <li><strong>TTL:</strong> Automatic or 1 Hour</li>
+                </ul>
+
+                <h3>Step B: Configure the Server-Side GTM client</h3>
+                <p>
+                    In your server-side GTM container, configure a custom Client tag or script that intercepts incoming measurement requests from your browser tags. When the server matches a script request, it returns the script file while appending a custom HTTP response header containing the tracking cookie.
+                </p>
+
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="code-dots">
+                            <div class="code-dot red"></div>
+                            <div class="code-dot yellow"></div>
+                            <div class="code-dot green"></div>
+                        </div>
+                        <span class="code-lang">HTTP Server Response Header</span>
+                    </div>
+                    <div class="code-body">
+                        <pre><code><span class="code-comment"># Setting first-party GA and Meta cookies via Server HTTP Header</span>
+HTTP/1.1 200 OK
+Content-Type: application/json
+Access-Control-Allow-Origin: https://www.yourbrand.com
+Access-Control-Allow-Credentials: true
+<span class="code-keyword">Set-Cookie:</span> _fbc=fb.1.1717524000.IwAR02x...; Max-Age=15552000; Domain=.yourbrand.com; Path=/; Secure; SameSite=Lax
+<span class="code-keyword">Set-Cookie:</span> _ga=GA1.1.10398402.1717524000; Max-Age=15552000; Domain=.yourbrand.com; Path=/; Secure; SameSite=Lax</code></pre>
+                    </div>
+                </div>
+
+                <p>
+                    By specifying <code>Max-Age=15552000</code> (which is exactly 180 days) and omitting the client-side JavaScript access vector, the cookies are safely written into the user's browser, protected from both third-party script blockers and ITP's 24-hour truncation engine.
+                </p>
+
+                <h2>4. The ROI of Long-Term Attribution</h2>
+                <p>
+                    When AttributionFlow Labs implements first-party DNS proxy routing for ecommerce stores, the benefits are immediately visible across your entire marketing operations:
+                </p>
+                <ul>
+                    <li><strong>Accurate Retargeting Audits:</strong> Since users stay in your tracking pools for 180 days instead of being erased in 24 hours, custom retargeting audiences (e.g. "Viewed Product in Last 30 Days") do not collapse in volume.</li>
+                    <li><strong>True Multi-Touch Attribution:</strong> If a customer clicks an ad, researches your product, and purchases 14 days later via organic search, your attribution model can trace the path back to the initial ad touchpoint instead of assigning credit to "direct/organic."</li>
+                    <li><strong>Advantage+ Training Optimization:</strong> Meta's algorithms receive the complete conversion path, allowing them to optimize for high-intent shoppers, driving down global CPAs.</li>
+                </ul>
+                <p>
+                    If Safari users represent more than 40% of your store's traffic and you haven't implemented CNAME tracking proxies, you are losing a massive portion of your return attribution loop. 
+                </p>
+
+                <!-- CTA Footer Area inside content -->
+                <div class="glass-gradient" style="padding: 2.5rem; margin-top: 4rem; text-align: center; border: 1px solid rgba(6, 182, 212, 0.3);">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem; font-family: 'Space Grotesk', sans-serif;">Stop Safari ITP From Erasing Your Data</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 1.5rem auto;">
+                        Our engineering team maps CNAME DNS proxies to GCP/Stape container setups, preserving your tracking cookies for up to 180 days. Get a free validation check.
+                    </p>
+                    <a href="../index.html#audit" class="btn btn-secondary">Get a Free Attribution Audit <i data-lucide="arrow-right"></i></a>
+                </div>
+            </section>
+
+            <!-- Sidebar -->
+            <aside class="blog-sidebar">
+                <!-- Recent Posts -->
+                <div class="sidebar-card glass">
+                    <h4>Recent Articles</h4>
+                    <ul class="recent-posts-list">
+                        <li>
+                            <a href="native-shopify-meta-capi-broken.html">
+                                Why Shopify-Meta Integration Silent-Fails
+                            </a>
+                            <span>June 4, 2026</span>
+                        </li>
+                        <li>
+                            <a href="safari-itp-cookie-expiration-fix.html" style="color: var(--color-secondary); font-weight: 600;">
+                                Safari ITP: Restoring Cookie Lifetimes to 180 Days
+                            </a>
+                            <span>May 28, 2026</span>
+                        </li>
+                        <li>
+                            <a href="ga4-paypal-referral-exclusion-fix.html">
+                                Reconciling Shopify vs GA4: Stripe & PayPal Referral Fix
+                            </a>
+                            <span>May 15, 2026</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- CTA Widget -->
+                <div class="sidebar-card glass sidebar-cta">
+                    <span class="badge badge-accent" style="margin-bottom: 0.75rem;">FREE TOOL</span>
+                    <h4 style="margin-bottom: 0.5rem;">Calculate Lost ROAS</h4>
+                    <p>Use our interactive calculator to see how much data you're losing under iOS 17.</p>
+                    <a href="../index.html#calculator" class="btn btn-primary btn-sm btn-block">Open Calculator <i data-lucide="calculator"></i></a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer section-padding">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="layers" class="logo-icon"></i>
+                    <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+                </div>
+                <p class="footer-desc">
+                    Ecommerce Tracking & Attribution Labs. We build premium, privacy-compliant server-side tracking pipelines that recover missing purchase data and boost ROAS.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
+                    <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+                    <a href="#" aria-label="Github"><i data-lucide="github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Attribution Solutions</h4>
+                <ul>
+                    <li><a href="../index.html#silos">Shopify Conversion Tracking</a></li>
+                    <li><a href="../index.html#silos">GTM Server Side Setup</a></li>
+                    <li><a href="../index.html#silos">Meta Conversions API (CAPI)</a></li>
+                    <li><a href="../index.html#silos">GA4 Conversion Setup</a></li>
+                    <li><a href="../index.html#silos">Ecommerce Analytics Audit</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Our Frameworks</h4>
+                <ul>
+                    <li><a href="../index.html#frameworks">Attribution Accuracy Audit™</a></li>
+                    <li><a href="../index.html#frameworks">Revenue Tracking Framework™</a></li>
+                    <li><a href="../index.html#frameworks">Ecommerce Measurement Framework™</a></li>
+                    <li><a href="../index.html#faq-hub">Attribution FAQ Hub</a></li>
+                    <li><a href="/blog/index.html">Attribution Insights Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Contact & Agency</h4>
+                <div class="footer-contact">
+                    <p><i data-lucide="mail"></i> hello@attributionflowlabs.com</p>
+                    <p><i data-lucide="map-pin"></i> Ecommerce Tracking & Attribution Labs</p>
+                    <p class="footer-disclaimer">AttributionFlow Labs is a registered trademark. All rights reserved &copy; 2026.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Init Lucide Icons and Mobile Nav -->
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // Hamburger Menu Toggle for Blog
+        const mobileToggle = document.getElementById('btn-mobile-toggle');
+        const navMenu = document.getElementById('main-nav');
+        if (mobileToggle && navMenu) {
+            mobileToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('open');
+                const isOpen = navMenu.classList.contains('open');
+                mobileToggle.querySelector('i').setAttribute('data-lucide', isOpen ? 'x' : 'menu');
+                lucide.createIcons();
+            });
+        }
+    </script>
+</body>
+</html>

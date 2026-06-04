@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stop PayPal and Stripe from stealing your GA4 ad conversion credit. A complete setup guide to configuring referral exclusions and fixing session-split discrepancies.">
+    <title>Fixing PayPal & Stripe Referral Session Splits in GA4 | AttributionFlow Labs</title>
+    
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PF6D32SF');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V9VM0MWLVE"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V9VM0MWLVE');
+    </script>
+    <!-- End Google Analytics 4 -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../style.css">
+    
+    <style>
+        .blog-post-hero {
+            padding-top: 8rem;
+            padding-bottom: 3rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: var(--transition-fast);
+        }
+
+        .back-link:hover {
+            color: var(--text-main);
+            transform: translateX(-4px);
+        }
+
+        .post-meta-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .post-meta-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .article-title {
+            font-size: 2.8rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .blog-article-wrapper {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 4rem;
+            margin-bottom: 6rem;
+        }
+
+        .blog-content {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        .blog-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .blog-content h2 {
+            font-size: 1.85rem;
+            margin-top: 3rem;
+            margin-bottom: 1.25rem;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .blog-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: var(--color-secondary);
+        }
+
+        .blog-content h3 {
+            font-size: 1.35rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .blog-content ul, .blog-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .blog-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content strong {
+            color: #ffffff;
+        }
+
+        /* Callout Box style */
+        .callout-box {
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-left: 4px solid var(--color-primary);
+            background: rgba(147, 51, 234, 0.05);
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .callout-box.warning {
+            border-left-color: var(--color-warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .callout-box.danger {
+            border-left-color: var(--color-danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .callout-icon {
+            flex-shrink: 0;
+            color: inherit;
+        }
+        
+        .callout-box.warning .callout-icon { color: var(--color-warning); }
+        .callout-box.danger .callout-icon { color: var(--color-danger); }
+        .callout-box .callout-icon { color: var(--color-secondary); }
+
+        .callout-content p {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Custom tables */
+        .comparison-table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(13, 16, 37, 0.3);
+            box-shadow: var(--shadow-premium);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comparison-table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.fail {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-badge.pass {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* Code Block terminal window */
+        .code-window {
+            background: #04050e;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin: 2rem 0;
+            overflow: hidden;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background-color: #ff5f56; }
+        .code-dot.yellow { background-color: #ffbd2e; }
+        .code-dot.green { background-color: #27c93f; }
+
+        .code-lang {
+            font-size: 0.7rem;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .code-body pre {
+            padding: 1.25rem;
+            margin: 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #a9b2c3;
+        }
+
+        .code-keyword { color: #f43f5e; }
+        .code-string { color: #10b981; }
+        .code-comment { color: var(--text-dark); font-style: italic; }
+        .code-function { color: var(--color-secondary); }
+
+        /* Sidebar Widgets */
+        .blog-sidebar {
+            position: sticky;
+            top: 7rem;
+            align-self: start;
+        }
+
+        .sidebar-card {
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-card h4 {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .recent-posts-list li {
+            margin-bottom: 1rem;
+        }
+
+        .recent-posts-list a {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: block;
+        }
+
+        .recent-posts-list a:hover {
+            color: var(--color-secondary);
+        }
+
+        .recent-posts-list span {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .sidebar-cta {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+            border-color: rgba(6, 182, 212, 0.2);
+            text-align: center;
+        }
+
+        .sidebar-cta p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 992px) {
+            .blog-article-wrapper {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .blog-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .blog-post-hero {
+                padding-top: 6rem;
+            }
+            .article-title {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PF6D32SF"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- Background glow elements -->
+    <div class="glow-container">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="main-header">
+        <div class="container header-container">
+            <a href="../index.html#home" class="logo" id="nav-logo">
+                <i data-lucide="layers" class="logo-icon"></i>
+                <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+            </a>
+            <nav class="nav-menu" id="main-nav">
+                <a href="../index.html#silos" class="nav-link" id="link-silos">Tracking Infrastructure</a>
+                <a href="../index.html#calculator" class="nav-link" id="link-calculator">ROAS Calculator</a>
+                <a href="../index.html#frameworks" class="nav-link" id="link-frameworks">Our Frameworks</a>
+                <a href="../index.html#process" class="nav-link" id="link-process">Our Process</a>
+                <a href="/blog/index.html" class="nav-link active" id="link-blog">Insights</a>
+                <a href="../index.html#audit" class="btn btn-secondary btn-sm" id="link-nav-audit">Claim Free Audit</a>
+            </nav>
+            <button class="mobile-nav-toggle" id="btn-mobile-toggle" aria-label="Toggle navigation">
+                <i data-lucide="menu" id="icon-menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <article class="blog-post-hero">
+            <a href="index.html" class="back-link"><i data-lucide="arrow-left"></i> Back to Insights</a>
+            <span class="badge badge-accent">Analytics Architecture</span>
+            <h1 class="article-title">Reconciling Shopify vs GA4: Fixing PayPal/Stripe Session Splits and Duplicate Orders</h1>
+            
+            <div class="post-meta-details">
+                <span><i data-lucide="calendar"></i> May 15, 2026</span>
+                <span><i data-lucide="user"></i> Shakil Sarker, Lead Architect</span>
+                <span><i data-lucide="clock"></i> 7 min read</span>
+                <span><i data-lucide="tag"></i> Google Analytics 4</span>
+            </div>
+        </article>
+
+        <!-- Main Grid Layout -->
+        <div class="blog-article-wrapper">
+            <!-- Article Body -->
+            <section class="blog-content">
+                <p>
+                    Ask any e-commerce founder or marketing manager about their data accuracy, and they will likely sigh. The discrepancy between sales recorded in the Shopify dashboard and conversions reported inside **Google Analytics 4 (GA4)** is one of the most frustrating problems in modern digital marketing.
+                </p>
+                <p>
+                    Typically, GA4 underreports sales by 10% to 20%, or attributes a massive chunk of conversions to the source <code>paypal.com / referral</code> or <code>stripe.com / referral</code> instead of Google Ads, Meta Ads, or organic search. 
+                </p>
+                <p>
+                    When ad platforms are stripped of conversion credit, budgeting and optimization fall apart. 
+                </p>
+                <p>
+                    In this technical guide, we will dissect why payment gateways hijack your attribution credit and show you the exact configurations needed to fix session splitting, unwanted referrals, and purchase discrepancies in GA4.
+                </p>
+
+                <h2>1. The Root Cause: The Gateway Referral Loop</h2>
+                <p>
+                    To understand how GA4 handles traffic, you have to understand the definition of a **session**. A session represents a period of user interaction with your website. In GA4, a session is automatically reset and a new one starts when:
+                </p>
+                <ol>
+                    <li>The user is inactive for more than 30 minutes.</li>
+                    <li><strong>The acquisition campaign sources change mid-journey.</strong></li>
+                </ol>
+                <p>
+                    This second rule is what breaks e-commerce tracking during checkout. Here is the lifecycle of a hijacked conversion:
+                </p>
+                
+                <div class="callout-box">
+                    <i data-lucide="info" class="callout-icon"></i>
+                    <div class="callout-content">
+                        <p><strong>The Hijack Loop:</strong><br>
+                        1. User clicks an Instagram Ad (session source is recorded as <code>instagram.com / cpc</code>).<br>
+                        2. User adds an item to their cart and initiates checkout.<br>
+                        3. When completing payment, they select <strong>PayPal</strong>, <strong>Stripe 3D Secure</strong>, or <strong>Klarna</strong>. The browser redirects them away from your site to the payment processor's domain.<br>
+                        4. Once authorized, the gateway redirects them back to your store's thank you page.<br>
+                        5. Because the user returned from an external domain, GA4 registers this as a new session from a new traffic source: <code>paypal.com / referral</code>. The original campaign credit is erased.</p>
+                    </div>
+                </div>
+
+                <h2>2. The Checklist: Fixing Referral Splitting in GA4</h2>
+                <p>
+                    To prevent payment gateways from resetting user sessions, you must add them to your <strong>Unwanted Referrals list</strong> inside your Google Tag configurations. This forces GA4 to ignore the domain change, keeping the active session open and preserving the original traffic source.
+                </p>
+                <p>
+                    Here is the step-by-step setup:
+                </p>
+
+                <h3>Step 1: Navigate to Web Stream Tag Settings</h3>
+                <p>
+                    Go to your GA4 property Admin page, select <strong>Data Streams</strong>, click your primary web stream, and scroll down to select <strong>Configure Tag Settings</strong>.
+                </p>
+
+                <h3>Step 2: Define Unwanted Referrals</h3>
+                <p>
+                    Click **Show All** to expand the list of configuration settings, and select **List Unwanted Referrals**. Add conditions for every gateway domain that redirects users during checkout.
+                </p>
+                
+                <p>
+                    Use the following matching patterns (set Match Type to <i>"Referral domain contains"</i>):
+                </p>
+                <ul>
+                    <li><code>paypal.com</code> (covers standard PayPal Express checkouts)</li>
+                    <li><code>stripe.com</code> (covers Stripe payment sessions)</li>
+                    <li><code>connect.stripe.com</code> (covers Stripe authentication redirects)</li>
+                    <li><code>checkout.shopify.com</code> (if using Shopify's shared checkouts)</li>
+                    <li><code>pay.shopify.com</code> (covers Shop Pay redirects)</li>
+                    <li><code>klarna.com</code> (covers Klarna checkouts)</li>
+                    <li><code>adyen.com</code> (covers Adyen transaction screens)</li>
+                </ul>
+
+                <div class="callout-box warning">
+                    <i data-lucide="alert-circle" class="callout-icon"></i>
+                    <div class="callout-content">
+                        <p><strong>Important Note:</strong> Setting up referral exclusions in GA4 is **not retroactive**. Once configured, it will only prevent session splits on future conversions. Past conversions will remain assigned to the referral source.</p>
+                    </div>
+                </div>
+
+                <h2>3. The Thank-You Page Mismatch: Client-Side vs Webhook</h2>
+                <p>
+                    Even with referral exclusions, client-side GA4 tags frequently drop 10% to 15% of transactions. Why? Because client-side tags rely on the user loading the final purchase confirmation page.
+                </p>
+                <p>
+                    If a buyer completes payment on PayPal and closes their tab before they are redirected back to your thank-you page, the client-side JavaScript purchase tag **never fires**. The revenue is completely lost from GA4.
+                </p>
+                <p>
+                    To achieve a 100% match rate, you must combine client-side tags with a **server-side webhook listener** mapped via GTM Server-Side.
+                </p>
+
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="code-dots">
+                            <div class="code-dot red"></div>
+                            <div class="code-dot yellow"></div>
+                            <div class="code-dot green"></div>
+                        </div>
+                        <span class="code-lang">GTM Server Measurement Protocol Event</span>
+                    </div>
+                    <div class="code-body">
+                        <pre><code><span class="code-comment">// Intercepting Shopify Paid Webhook and posting directly to GA4 API</span>
+<span class="code-keyword">const</span> ga4MeasurementId = <span class="code-string">"G-V9VM0MWLVE"</span>;
+<span class="code-keyword">const</span> ga4ApiSecret = <span class="code-string">"q-4X_793J291nS..."</span>;
+
+<span class="code-keyword">const</span> webhookBody = JSON.parse(request.body);
+<span class="code-keyword">const</span> clientClientId = getGaClientIdFromSession(webhookBody.customer_id);
+
+<span class="code-keyword">const</span> measurementProtocolPayload = {
+  <span class="code-string">"client_id"</span>: clientClientId || generateFallbackId(),
+  <span class="code-string">"events"</span>: [{
+    <span class="code-string">"name"</span>: <span class="code-string">"purchase"</span>,
+    <span class="code-string">"params"</span>: {
+      <span class="code-string">"transaction_id"</span>: webhookBody.order_number,
+      <span class="code-string">"value"</span>: parseFloat(webhookBody.total_price),
+      <span class="code-string">"currency"</span>: webhookBody.currency,
+      <span class="code-string">"shipping"</span>: parseFloat(webhookBody.total_shipping),
+      <span class="code-string">"tax"</span>: parseFloat(webhookBody.total_tax),
+      <span class="code-string">"items"</span>: formatShopifyItems(webhookBody.line_items)
+    }
+  }]
+};
+
+<span class="code-function">postToGA4MP</span>(ga4MeasurementId, ga4ApiSecret, measurementProtocolPayload);</code></pre>
+                    </div>
+                </div>
+
+                <p>
+                    Because this server-side event fires directly from the backend Shopify webhook container the second the payment is cleared, it guarantees 100% purchase logging, even if the customer drops off or closes their browser instantly.
+                </p>
+
+                <h2>4. What Success Looks Like: A Reconciled Dashboard</h2>
+                <p>
+                    Once these structural issues are resolved, the variance between your Shopify sales records and GA4 transactions should shrink to **less than 2%**.
+                </p>
+                <p>
+                    More importantly, you will see a significant drop in <code>referral</code> traffic conversions and a proportional rise in organic, paid search, and social campaign revenues. Your multi-touch and first-click attribution paths will represent the actual customer acquisition journey, giving your media buyers the accurate data they need to scale campaign budgets.
+                </p>
+
+                <!-- CTA Footer Area inside content -->
+                <div class="glass-gradient" style="padding: 2.5rem; margin-top: 4rem; text-align: center; border: 1px solid rgba(6, 182, 212, 0.3);">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem; font-family: 'Space Grotesk', sans-serif;">Tired of Missing E-commerce Purchases?</h3>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 1.5rem auto;">
+                        We specialize in setting up server-side Measurement Protocol configurations and fixing broken referral sources for 8-figure e-commerce brands. Claim a free account audit.
+                    </p>
+                    <a href="../index.html#audit" class="btn btn-secondary">Get a Free Attribution Audit <i data-lucide="arrow-right"></i></a>
+                </div>
+            </section>
+
+            <!-- Sidebar -->
+            <aside class="blog-sidebar">
+                <!-- Recent Posts -->
+                <div class="sidebar-card glass">
+                    <h4>Recent Articles</h4>
+                    <ul class="recent-posts-list">
+                        <li>
+                            <a href="native-shopify-meta-capi-broken.html">
+                                Why Shopify-Meta Integration Silent-Fails
+                            </a>
+                            <span>June 4, 2026</span>
+                        </li>
+                        <li>
+                            <a href="safari-itp-cookie-expiration-fix.html">
+                                Safari ITP: Restoring Cookie Lifetimes to 180 Days
+                            </a>
+                            <span>May 28, 2026</span>
+                        </li>
+                        <li>
+                            <a href="ga4-paypal-referral-exclusion-fix.html" style="color: var(--color-secondary); font-weight: 600;">
+                                Reconciling Shopify vs GA4: Stripe & PayPal Referral Fix
+                            </a>
+                            <span>May 15, 2026</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- CTA Widget -->
+                <div class="sidebar-card glass sidebar-cta">
+                    <span class="badge badge-accent" style="margin-bottom: 0.75rem;">FREE TOOL</span>
+                    <h4 style="margin-bottom: 0.5rem;">Calculate Lost ROAS</h4>
+                    <p>Use our interactive calculator to see how much data you're losing under iOS 17.</p>
+                    <a href="../index.html#calculator" class="btn btn-primary btn-sm btn-block">Open Calculator <i data-lucide="calculator"></i></a>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer section-padding">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i data-lucide="layers" class="logo-icon"></i>
+                    <span class="logo-text">Attribution<span class="highlight">Flow</span><span class="logo-badge">Labs</span></span>
+                </div>
+                <p class="footer-desc">
+                    Ecommerce Tracking & Attribution Labs. We build privacy-compliant, server-side tracking pipelines that recover missing purchase data and boost ROAS.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
+                    <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+                    <a href="#" aria-label="Github"><i data-lucide="github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Attribution Solutions</h4>
+                <ul>
+                    <li><a href="../index.html#silos">Shopify Conversion Tracking</a></li>
+                    <li><a href="../index.html#silos">GTM Server Side Setup</a></li>
+                    <li><a href="../index.html#silos">Meta Conversions API (CAPI)</a></li>
+                    <li><a href="../index.html#silos">GA4 Conversion Setup</a></li>
+                    <li><a href="../index.html#silos">Ecommerce Analytics Audit</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Our Frameworks</h4>
+                <ul>
+                    <li><a href="../index.html#frameworks">Attribution Accuracy Audit™</a></li>
+                    <li><a href="../index.html#frameworks">Revenue Tracking Framework™</a></li>
+                    <li><a href="../index.html#frameworks">Ecommerce Measurement Framework™</a></li>
+                    <li><a href="../index.html#faq-hub">Attribution FAQ Hub</a></li>
+                    <li><a href="/blog/index.html">Attribution Insights Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Contact & Agency</h4>
+                <div class="footer-contact">
+                    <p><i data-lucide="mail"></i> hello@attributionflowlabs.com</p>
+                    <p><i data-lucide="map-pin"></i> Ecommerce Tracking & Attribution Labs</p>
+                    <p class="footer-disclaimer">AttributionFlow Labs is a registered trademark. All rights reserved &copy; 2026.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Init Lucide Icons and Mobile Nav -->
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // Hamburger Menu Toggle for Blog
+        const mobileToggle = document.getElementById('btn-mobile-toggle');
+        const navMenu = document.getElementById('main-nav');
+        if (mobileToggle && navMenu) {
+            mobileToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('open');
+                const isOpen = navMenu.classList.contains('open');
+                mobileToggle.querySelector('i').setAttribute('data-lucide', isOpen ? 'x' : 'menu');
+                lucide.createIcons();
+            });
+        }
+    </script>
+</body>
+</html>
