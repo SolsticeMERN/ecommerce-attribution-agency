@@ -1260,4 +1260,24 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Bind to window for HTML click calls (like footer links)
     window.app = app;
+
+    // Helper to route based on URL hash
+    const handleHashRouting = () => {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#silo-')) {
+            const siloId = hash.substring(1);
+            if (SILO_DATA[siloId]) {
+                // Short timeout to let layout calculations stabilize before scrolling
+                setTimeout(() => {
+                    app.showSilo(siloId);
+                }, 150);
+            }
+        }
+    };
+
+    // Run on initial load
+    handleHashRouting();
+
+    // Listen for changes while on the page
+    window.addEventListener('hashchange', handleHashRouting);
 });
