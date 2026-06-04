@@ -725,10 +725,23 @@ We want to recover this lost purchase attribution.`;
                 // Personalize with first name
                 const firstName = nameVal.trim().split(' ')[0];
 
-                // Set labels in success box
-                document.getElementById('success-user-name').textContent = firstName;
-                document.getElementById('success-user-site').textContent = domain;
-                document.getElementById('success-user-email').textContent = emailVal;
+                // Set labels in success box with safeguards
+                const nameLabel = document.getElementById('success-user-name');
+                if (nameLabel) nameLabel.textContent = firstName;
+                
+                const siteLabel = document.getElementById('success-user-site');
+                if (siteLabel) siteLabel.textContent = domain;
+                
+                const emailLabel = document.getElementById('success-user-email');
+                if (emailLabel) emailLabel.textContent = emailVal;
+
+                // Populate Calendly link with prefilled parameters
+                const calendlyBtn = document.getElementById('success-calendly-btn');
+                if (calendlyBtn) {
+                    const encodedName = encodeURIComponent(nameVal);
+                    const encodedEmail = encodeURIComponent(emailVal);
+                    calendlyBtn.href = `https://calendly.com/shakil-sarker/web-analytics?name=${encodedName}&email=${encodedEmail}`;
+                }
 
                 // --- OPTION A: GoHighLevel (GHL) Webhook Lead Capture Integration ---
                 // To activate, paste your GoHighLevel Workflow Webhook URL inside the quotes below.
