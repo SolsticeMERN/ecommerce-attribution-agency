@@ -1,0 +1,29 @@
+# AttributionFlow Labs
+
+Ecommerce Tracking & Attribution Labs. We build privacy-compliant, server-side tracking pipelines that recover missing purchase data and boost ROAS.
+
+## Core Services
+
+- **Shopify Conversion Tracking**: Custom dataLayers, checkout integrations, and payment gateway fixes.
+- **GTM Server Side Setup**: Google Cloud Platform (GCP) and Stape.io server containers mapped via first-party DNS subdomains.
+- **Meta Conversions API (CAPI)**: Hybrid browser-server integrations, event deduplication, and user parameter hashing (SHA-256).
+- **GA4 Conversion Setup**: Reconciling Shopify dashboard transactions with GA4, resolving PayPal/Stripe session splitting.
+- **Ecommerce Analytics Audit**: 22-point diagnostics scan exposing revenue leakage and ROAS discrepancies.
+
+## Primary Frameworks
+
+- **Revenue Tracking Framework™**: Server-to-server webhook pipelines bypassing client-side browser restrictions.
+- **Attribution Accuracy Audit™**: Mathematical model to identify ad leakage and calculate true return-on-ad-spend (ROAS).
+
+## Technical Briefs & Insights
+
+- [Why the Native Shopify-Meta Integration Silent-Fails](https://attributionflowlabs.com/blog/native-shopify-meta-capi-broken.html): High-fidelity explanation of browser pixel drops, Event Match Quality (EMQ) signals, and deduplication.
+- [How Safari ITP Erases Ad Cookies in 24 Hours](https://attributionflowlabs.com/blog/safari-itp-cookie-expiration-fix.html): Apple Intelligent Tracking Prevention (ITP) details and CNAME first-party DNS proxy fixes.
+- [Fixing PayPal & Stripe Session Splits in GA4](https://attributionflowlabs.com/blog/ga4-paypal-referral-exclusion-fix.html): Referral exclusions list, cross-domain parameter parameters, and Measurement Protocol setups.
+
+## Contact
+
+- **Website**: https://attributionflowlabs.com
+- **Audit Booking**: https://attributionflowlabs.com#contact
+- **Scheduler**: https://calendly.com/shakil-sarker/web-analytics
+- **Email**: hello@attributionflowlabs.com
